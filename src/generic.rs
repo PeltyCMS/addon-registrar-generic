@@ -62,7 +62,7 @@ impl Generic {
         }
         let secret = self.s("hmac_secret");
         if !secret.is_empty() {
-            use hmac::{Hmac, Mac};
+            use hmac::{Hmac, KeyInit, Mac};
             let mut mac = Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes())
                 .map_err(|e| RegistrarError::Remote(e.to_string()))?;
             mac.update(body.as_bytes());
@@ -313,7 +313,7 @@ mod tests {
         t.push(201, r#"{"ok":true}"#);
         r.register("a.dev", 1, "", &contact(), &[]).await.unwrap();
         let q = &t.requests()[1];
-        use hmac::{Hmac, Mac};
+        use hmac::{Hmac, KeyInit, Mac};
         let mut m = Hmac::<sha2::Sha256>::new_from_slice(b"s").unwrap();
         m.update(q.body.as_bytes());
         assert_eq!(
